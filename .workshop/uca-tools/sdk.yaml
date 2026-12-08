@@ -1,0 +1,8 @@
+name: uca-tools
+version: "0.1"
+summary: Ubuntu Cloud Archive packaging tools
+description: |
+  In-project SDK providing client-side Ubuntu Cloud Archive packaging
+  tooling: ubuntu-dev-tools, devscripts, lintian, quilt, and debhelper.
+  Complements the orange-dev-tools SDK (sbuild, git-ubuntu, dput,
+  mini-dinstall, mmdebstrap) with source-pulling, patching, and QA tools.

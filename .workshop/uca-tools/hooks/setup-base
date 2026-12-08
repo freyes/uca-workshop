@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+
+if ! command -v pull-lp-source >/dev/null || ! command -v debuild >/dev/null || ! command -v lintian >/dev/null; then
+  apt-get update
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ubuntu-dev-tools devscripts lintian quilt debhelper
+fi
