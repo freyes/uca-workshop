@@ -14,7 +14,13 @@ The dev workshop (`.workshop/dev.yaml`) installs opencode, orange-dev-tools
 ## Conventions
 
 - Terse is better than verbose — code, docs, messages.
-- Commit messages state why the change is being made.
+
+### Commit messages
+
+- Summary line: 50 characters or fewer, single paragraph.
+- Body: separated from the summary by a blank line; explains motivation, context, and details.
+- Trailers: metadata lines at the bottom.
+- State why the change is being made.
 - Sign off every commit with `--signoff`.
 - Credit assistance with a trailer: `Assisted-by: <harness> (<model>)`.
 - Semantic commit types: `feat:`, `fix:`, `ci:`, ...
