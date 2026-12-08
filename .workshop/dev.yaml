@@ -2,3 +2,5 @@ name: dev
 base: ubuntu@24.04
 sdks:
   - name: opencode
+  - name: orange-dev-tools
+    channel: latest/edge
