@@ -1,0 +1,112 @@
+# Test the Workshop environment defined in .workshop/.
+#
+# validate: fast static checks (YAML parses, hooks are shellcheck-clean and
+#           executable) that catch definition mistakes without launching.
+# launch:   construct the workshop on a fresh runner with LXD and Workshop,
+#           then verify the installed SDK tooling actually works. Also runs
+#           on a weekly schedule, because orange-dev-tools tracks the moving
+#           latest/edge channel and can break independently of repo changes.
+
+name: Test workshop environment
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate definitions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck python3-yaml
+
+      - name: Parse workshop and SDK YAML
+        run: |
+          python3 - <<'PY'
+          import glob
+          import sys
+          import yaml
+
+          files = sorted(glob.glob(".workshop/*.yaml") + glob.glob(".workshop/*/sdk.yaml"))
+          if not files:
+              sys.exit("no workshop definitions found")
+          for path in files:
+              with open(path) as f:
+                  yaml.safe_load(f)
+              print(f"OK {path}")
+          print("YAML OK")
+          PY
+
+      - name: ShellCheck SDK hooks
+        run: |
+          find .workshop -path '*/hooks/*' -type f -print0 | xargs -0 -r shellcheck
+
+      - name: Check hooks are executable
+        run: |
+          non_exec=$(find .workshop -path '*/hooks/*' -type f ! -executable -print)
+          if [ -n "$non_exec" ]; then
+            echo "not executable: $non_exec" >&2
+            exit 1
+          fi
+          echo "hooks OK"
+
+  launch:
+    name: Launch workshop and verify SDKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install LXD
+        run: |
+          set -eux
+          # snapd is occasionally stopped on hosted runner images
+          sudo systemctl start snapd.service 2>/dev/null || true
+          sudo snap install --channel=6/stable lxd
+          sudo lxd init --auto
+          sudo usermod --append --groups lxd "$USER"
+          sg lxd -c 'lxc version'
+
+      - name: Install Workshop
+        run: sudo snap install --classic workshop
+
+      - name: Launch the dev workshop
+        # SDK hooks run at launch (the project SDK apt-installs the packaging
+        # tools), so a launch failure is a definition failure.
+        run: sg lxd -c 'workshop launch --verbose'
+
+      - name: Show workshop status
+        run: sg lxd -c 'workshop info'
+
+      - name: Verify project-uca-tools SDK
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "command -v pull-lp-source && command -v debuild && command -v lintian
+          && command -v quilt && command -v dh"'
+
+      - name: Verify orange-dev-tools SDK (latest/edge)
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "command -v sbuild && command -v dput && command -v git-ubuntu"'
+
+      - name: Verify opencode SDK
+        run: sg lxd -c 'workshop exec -I dev -- command -v opencode'
