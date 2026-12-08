@@ -1,0 +1,24 @@
+# AGENTS.md
+
+Canonical Workshop project: Ubuntu Cloud Archive (UCA) packaging environment.
+The dev workshop (`.workshop/dev.yaml`) installs opencode, orange-dev-tools
+(latest/edge), and the in-project `uca-tools` SDK (`.workshop/uca-tools/`).
+
+## Commands
+
+- `workshop list` — parse-check the definitions
+- `workshop launch --verbose` — build the workshop (runs all SDK hooks)
+- `workshop exec -I dev -- <cmd>` — run a command inside the workshop
+- CI: `.github/workflows/test-workshop.yml` (static checks + full launch)
+
+## Conventions
+
+- Terse is better than verbose — code, docs, messages.
+- Commit messages state why the change is being made.
+- Sign off every commit with `--signoff`.
+- Credit assistance with a trailer: `Assisted-by: <harness> (<model>)`.
+- Semantic commit types: `feat:`, `fix:`, `ci:`, ...
+
+## Do not commit
+
+- `.omo/` and `.workshop.lock` are machine-local state.
