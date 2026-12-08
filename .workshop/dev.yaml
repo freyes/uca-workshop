@@ -4,3 +4,4 @@ sdks:
   - name: opencode
   - name: orange-dev-tools
     channel: latest/edge
+  - name: project-uca-tools
