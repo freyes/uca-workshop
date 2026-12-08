@@ -1,0 +1,3 @@
+# Machine-local state
+.omo/
+.workshop.lock
