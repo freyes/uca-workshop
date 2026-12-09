@@ -13,7 +13,9 @@ connect plug:
 disconnect plug:
     workshop disconnect dev/uca-tools:{{plug}}
 
-# Write ~/.local/share/opencode/auth.json inside the workshop from the
-# openrouter secret. Connect the plug first: just connect openrouter-api-key
+# Write ~/.local/share/opencode/openrouter-api-key inside the workshop from
+# the openrouter secret. opencode 2.x loads it via the {file:...} reference in
+# ~/.config/opencode/opencode.jsonc (copied from config-files/ at launch).
+# Connect the plug first: just connect openrouter-api-key
 auth:
-    workshop exec -I dev -- sh -c 'mkdir -p "$HOME/.local/share/opencode" && umask 077 && printf "{\"openrouter\":{\"type\":\"api\",\"key\":\"%s\"}}" "$(workshopctl get-secret uca-tools.openrouter-api-key)" > "$HOME/.local/share/opencode/auth.json"'
+    workshop exec -I dev -- sh -c 'mkdir -p "$HOME/.local/share/opencode" && umask 077 && workshopctl get-secret uca-tools.openrouter-api-key > "$HOME/.local/share/opencode/openrouter-api-key"'

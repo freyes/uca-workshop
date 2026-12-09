@@ -86,7 +86,7 @@ The keyring must hold exactly one item with the attribute
 secret-tool store --label='OpenRouter API key' service openrouter
 ```
 
-Expose the key to the workshop, then write opencode's auth config:
+Expose the key to the workshop, then write the API key file:
 
 ```sh
 just connect openrouter-api-key
@@ -94,7 +94,10 @@ just auth
 ```
 
 `just auth` fetches the secret with `workshopctl get-secret` inside the
-workshop and writes `~/.local/share/opencode/auth.json` with mode 600.
+workshop and writes it to `~/.local/share/opencode/openrouter-api-key`
+with mode 600. opencode 2.x does not use `auth.json`; it reads the key
+through the `{file:...}` reference in `~/.config/opencode/opencode.jsonc`
+(copied from `config-files/` at launch).
 
 ## CI
 
