@@ -17,7 +17,6 @@
     }
   },
   "plugin": [
-    "oh-my-openagent",
     "opencode-session-auto-rename"
   ],
   "mcp": {
