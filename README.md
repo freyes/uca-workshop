@@ -34,13 +34,14 @@ workshop refresh
 | --- | --- | --- |
 | opencode | 2/stable | opencode AI coding agent |
 | orange-dev-tools | latest/edge | sbuild, git-ubuntu, dput, mini-dinstall, mmdebstrap |
-| uca-tools | in-project | packaging tools; opencode config; ssh-agent plug |
+| uca-tools | in-project | packaging tools; opencode config + agentic skills; ssh-agent plug |
 
 `uca-tools` is an in-project SDK: its `setup-base` hook
 (`.workshop/uca-tools/hooks/setup-base`) apt-installs the UCA packaging
 client tools, and its `setup-project` hook copies the opencode and
 oh-my-openagent configuration from `config-files/` into
-`~/.config/opencode/`. Edit the hooks to change what gets installed.
+`~/.config/opencode/` and installs the opencode skills listed below.
+Edit the hooks to change what gets installed.
 
 The SDK declares an `ssh-agent` plug, so the host's SSH agent can be used
 inside the workshop (keys stay on the host). It is not connected
@@ -54,6 +55,25 @@ just disconnect ssh-agent
 
 Disconnect it before letting an autonomous coding agent work in the
 workshop.
+
+## opencode skills
+
+`setup-project` also installs the
+[openstack-agentic-skills](https://github.com/canonical/openstack-agentic-skills)
+collection (lxd, diagnose-sunbeam, sunbeam-networking, cinder-spec-generator,
+plot-fio-results, reviewskill) for opencode: a shallow clone of the repo at
+`~/.config/opencode/openstack-agentic-skills`, symlinked into
+`~/.config/opencode/skills/` so opencode discovers every skill. The
+checkout is derived state — `workshop refresh` hard-resets it to the
+tracked ref, so local edits inside it are lost. Override the ref with:
+
+```sh
+OPENSTACK_AGENTIC_SKILLS_REF=<branch|tag> workshop launch
+```
+
+Fetch failures are non-fatal: an offline refresh keeps the existing
+checkout; a failed first clone just warns and opencode runs without
+these skills.
 
 ## opencode authentication
 

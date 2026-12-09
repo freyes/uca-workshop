@@ -76,6 +76,13 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v7
 
+      - name: Let LXD containers reach the network
+        # Hosted runners ship Docker, which sets the iptables FORWARD
+        # policy to DROP; LXD bridge NAT traffic is then silently
+        # dropped and every in-container apt fails. Without this, SDK
+        # setup hooks (apt, git) cannot reach the outside world.
+        run: sudo iptables -P FORWARD ACCEPT
+
       - name: Install LXD
         run: |
           set -eux
@@ -105,10 +112,23 @@ jobs:
           && test -f /home/workshop/.config/opencode/opencode.jsonc
           && test -f /home/workshop/.config/opencode/omo.json"'
 
+      - name: Verify openstack-agentic-skills install
+        # setup-project clones the skills repo and symlinks it into
+        # ~/.config/opencode/skills/; assert the symlink and a probe file.
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "test -L /home/workshop/.config/opencode/skills/openstack-agentic-skills
+          && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/lxd/SKILL.md
+          && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/reviewskill/SKILL.md"'
+
       - name: Verify orange-dev-tools SDK (latest/edge)
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c
           "command -v sbuild && command -v dput && command -v git-ubuntu"'
 
       - name: Verify opencode SDK
-        run: sg lxd -c 'workshop exec -I dev -- command -v opencode'
+        # workshop exec runs the command directly, so shell builtins
+        # need an sh -c wrapper like the other verify steps.
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "command -v opencode"'

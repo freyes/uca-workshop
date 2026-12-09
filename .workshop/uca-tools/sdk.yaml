@@ -7,7 +7,10 @@ description: |
   Complements the orange-dev-tools SDK (sbuild, git-ubuntu, dput,
   mini-dinstall, mmdebstrap) with source-pulling, patching, and QA
   tools. Also installs the project's opencode and oh-my-openagent
-  configuration from config-files/ into ~/.config/opencode/, declares
+  configuration from config-files/ into ~/.config/opencode/, installs
+  the upstream openstack-agentic-skills opencode skills (shallow
+  clone tracked at OPENSTACK_AGENTIC_SKILLS_REF, default main,
+  symlinked into ~/.config/opencode/skills/), declares
   an ssh-agent plug so the host's SSH agent can be connected, and a
   secret plug for the OpenRouter API key used by opencode.
 plugs:
