@@ -84,6 +84,18 @@ Fetch failures are non-fatal: an offline refresh keeps the existing
 checkout; a failed first clone just warns and the agents run without
 these skills.
 
+## opencode plugins
+
+`setup-project` also installs the
+[opencode-memory](https://github.com/jadmadi/opencode-memory) plugin
+(project memory and session checkpoints) into
+`~/.config/opencode/plugins/`, pinned to a tag. Download failures are
+non-fatal and keep the existing file. Override the ref with:
+
+```sh
+OPENCODE_MEMORY_REF=<tag> workshop launch
+```
+
 ## opencode authentication
 
 opencode authenticates to OpenRouter with an API key taken from the host
