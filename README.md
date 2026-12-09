@@ -41,7 +41,12 @@ workshop refresh
 client tools, and its `setup-project` hook copies the opencode and
 oh-my-openagent configuration from `config-files/` into
 `~/.config/opencode/` and installs the opencode skills listed below.
-Edit the hooks to change what gets installed.
+Edit the hooks to change what gets installed. After editing
+`config-files/`, re-sync without a full refresh:
+
+```sh
+just sync-config
+```
 
 The SDK declares an `ssh-agent` plug, so the host's SSH agent can be used
 inside the workshop (keys stay on the host). It is not connected

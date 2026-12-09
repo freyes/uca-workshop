@@ -13,6 +13,11 @@ connect plug:
 disconnect plug:
     workshop disconnect dev/uca-tools:{{plug}}
 
+# Re-sync opencode.jsonc and omo.json from config-files/ into the running
+# workshop by re-running the uca-tools setup-project hook (launch does it too)
+sync-config:
+    workshop exec -I dev -- /project/.workshop/uca-tools/hooks/setup-project
+
 # Write ~/.local/share/opencode/openrouter-api-key inside the workshop from
 # the openrouter secret. opencode 2.x loads it via the {file:...} reference in
 # ~/.config/opencode/opencode.jsonc (copied from config-files/ at launch).
