@@ -5,4 +5,6 @@ description: |
   In-project SDK providing client-side Ubuntu Cloud Archive packaging
   tooling: ubuntu-dev-tools, devscripts, lintian, quilt, and debhelper.
   Complements the orange-dev-tools SDK (sbuild, git-ubuntu, dput,
-  mini-dinstall, mmdebstrap) with source-pulling, patching, and QA tools.
+  mini-dinstall, mmdebstrap) with source-pulling, patching, and QA
+  tools. Also installs the project's opencode and oh-my-openagent
+  configuration from config-files/ into ~/.config/opencode/.

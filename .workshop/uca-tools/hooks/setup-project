@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+
+# Install the project's opencode and oh-my-openagent configuration.
+# Runs as the workshop user at launch and refresh, after the project is
+# mounted at /project/, so the repo's config-files/ stays the source of
+# truth for the workshop user's opencode setup.
+mkdir -p "$HOME/.config/opencode"
+cp /project/config-files/omo.json /project/config-files/opencode.jsonc "$HOME/.config/opencode/"
