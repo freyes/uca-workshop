@@ -30,9 +30,10 @@ disconnect plug:
 sync-config:
     workshop exec -I dev -- /project/.workshop/uca-tools/hooks/setup-project
 
-# Write the OpenRouter API key inside the workshop from the openrouter
-# secret, to the key file every agent loads via {file:...} in
-# ~/.config/opencode/opencode.jsonc.
+# Import the OpenRouter API key inside the workshop from the openrouter
+# secret as an opencode 2.x credential (SQLite store; the legacy auth.json
+# is ignored): a fixed auth-export template with the secret piped straight
+# into 'opencode auth import'.
 # Connect the plug first: just connect openrouter-api-key
 auth:
-    workshop exec -I dev -- sh -c 'key="$(workshopctl get-secret uca-tools.openrouter-api-key)" && mkdir -p "$HOME/.local/share/opencode" && umask 077 && printf "%s" "$key" > "$HOME/.local/share/opencode/openrouter-api-key"'
+    workshop exec -I dev -- sh -c 'key="$(workshopctl get-secret uca-tools.openrouter-api-key)" && printf "[{\"id\":\"cred_openrouter\",\"integrationID\":\"openrouter\",\"label\":\"API key\",\"active\":true,\"value\":{\"type\":\"key\",\"key\":\"%s\"}}]" "$key" | opencode auth import'
