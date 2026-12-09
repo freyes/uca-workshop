@@ -22,7 +22,7 @@ workshop shell
 ```
 
 Or use the justfile's `just launch dev`, which also connects the
-`ssh-agent` plug (see below).
+`ssh-agent` plug and binds the host's opencode memory dir (see below).
 
 Run one-off commands from outside, or apply definition edits:
 
@@ -102,6 +102,17 @@ non-fatal and keep the existing file. Override the ref with:
 OPENCODE_MEMORY_REF=<tag> workshop launch
 ```
 
+## opencode memory
+
+The `uca-tools` SDK declares a `memory` mount plug
+(`/home/workshop/.local/share/opencode/memory` inside the instance), and
+`just launch dev` binds the host's `~/.local/share/opencode/memory`
+over it, so the plugin's project memory and session checkpoints survive
+`workshop remove`. The bind runs live via `workshop remount` when the
+source is empty; with accumulated memory Workshop only swaps it while
+stopped, so `just launch` briefly stops the fresh instance. The bind
+survives `workshop refresh` by itself.
+
 ## opencode authentication
 
 opencode authenticates to OpenRouter with an API key taken from the host
@@ -113,19 +124,22 @@ The keyring must hold exactly one item with the attribute
 secret-tool store --label='OpenRouter API key' service openrouter
 ```
 
-Expose the key to the workshop, then write the API key file:
+Expose the key to the workshop, then import it as an opencode
+credential:
 
 ```sh
 just connect openrouter-api-key
 just auth
 ```
 
-`just auth` fetches the secret with `workshopctl get-secret` inside the
-workshop and writes it with mode 600 to the key file every agent reads
-via the `{file:...}` reference in
-`~/.config/opencode/opencode.jsonc` (opencode 2.x does not use
-`auth.json`; the oh-my-opencode-slim agents authenticate through
-opencode).
+opencode 2.x keeps credentials in SQLite
+(`~/.local/share/opencode/opencode.db`) — not in config or the legacy
+`auth.json`. `just auth` fetches the secret with `workshopctl
+get-secret` inside the workshop and pipes a fixed auth-export template
+(the key in place of `XXXX`) into `opencode auth import`. The stored
+credential is how opencode and the oh-my-opencode-slim agents
+authenticate to OpenRouter; a stored credential takes precedence over
+any config `apiKey`.
 
 ## CI
 
