@@ -15,7 +15,7 @@
       // Heavy reasoning: architecture, debugging, planning.
       "oracle": {
         "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b",
-        "variant": "max"
+        "variant": "high"
       },
       // Cheap search and codebase discovery.
       "explorer": {
@@ -24,12 +24,12 @@
       // Visual and creative work.
       "designer": {
         "model": "openrouter/deepseek/deepseek-v4-pro",
-        "variant": "max"
+        "variant": "xhigh"
       },
       // Root-cause repair.
       "fixer": {
         "model": "openrouter/deepseek/deepseek-v4-pro",
-        "variant": "medium"
+        "variant": "high"
       }
     }
   }
