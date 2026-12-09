@@ -5,9 +5,10 @@
 default:
     @just --list
 
-# Launch a workshop, e.g.: just launch dev
+# Launch a workshop and connect the ssh-agent plug, e.g.: just launch dev
 launch name:
     workshop launch {{name}}
+    workshop connect {{name}}/uca-tools:ssh-agent
 
 # Connect an interface plug, e.g.: just connect ssh-agent
 connect plug:
