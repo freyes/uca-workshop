@@ -4,7 +4,8 @@ set -eu
 if ! command -v git >/dev/null || ! command -v pull-lp-source >/dev/null \
   || ! command -v debuild >/dev/null || ! command -v lintian >/dev/null \
   || ! command -v just >/dev/null || ! command -v shellcheck >/dev/null \
+  || ! command -v gh >/dev/null \
   || ! python3 -c 'import git' >/dev/null 2>&1; then
   apt-get update
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ubuntu-dev-tools devscripts lintian quilt debhelper git python3-git just shellcheck
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ubuntu-dev-tools devscripts lintian quilt debhelper git python3-git just shellcheck gh
 fi
