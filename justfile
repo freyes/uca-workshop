@@ -39,12 +39,22 @@ sync-config:
     workshop exec -I dev -- /project/.workshop/uca-tools/hooks/setup-project
 
 # Save the workshop secrets in the host keyring, prompting for each
-# value: the OpenRouter API key and the GitHub token. Re-run to
-# rotate (storing again replaces the item). Expose them inside with
+# missing value: the OpenRouter API key and the GitHub token. Already
+# stored secrets are skipped; to rotate, clear the item first, e.g.:
+# secret-tool clear service openrouter. Expose them inside with
 # 'just connect openrouter-api-key' / 'just connect github-token'.
 setup-secrets:
-    secret-tool store --label='OpenRouter API key' service openrouter
-    secret-tool store --label='GitHub token' service github
+    #!/bin/sh
+    set -eu
+    store() {
+      if [ -n "$(secret-tool lookup service "$1")" ]; then
+        echo "$2 already stored, skipping"
+      else
+        secret-tool store --label="$2" service "$1"
+      fi
+    }
+    store openrouter 'OpenRouter API key'
+    store github 'GitHub token'
 
 # Import the OpenRouter API key inside the workshop from the openrouter
 # secret as an opencode 2.x credential (SQLite store; the legacy auth.json

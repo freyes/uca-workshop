@@ -134,14 +134,15 @@ recipe falls back to stop -> remount -> start. The bind survives
 opencode authenticates to OpenRouter with an API key taken from the host
 keyring — the key never lives in the repo or the workshop definition.
 The keyring must hold exactly one item with the attribute
-`service=openrouter`. Store (or rotate) it with:
+`service=openrouter`. Store it with:
 
 ```sh
 just setup-secrets
 ```
 
-which prompts for each workshop secret (also the GitHub token,
-below); storing again replaces the item.
+which prompts only for secrets missing from the keyring (also the
+GitHub token, below). To rotate, clear the item first
+(`secret-tool clear service openrouter`) and re-run.
 
 Expose the key to the workshop, then import it as an opencode
 credential:
