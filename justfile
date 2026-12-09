@@ -13,15 +13,15 @@ connect plug:
 disconnect plug:
     workshop disconnect dev/uca-tools:{{plug}}
 
-# Re-sync agent config (opencode.jsonc, omo native) from config-files/ into
-# the running workshop by re-running the uca-tools setup-project hook (launch
-# does it too; also updates omo-ai)
+# Re-sync agent config (opencode.jsonc, oh-my-opencode-slim.jsonc) from
+# config-files/ into the running workshop by re-running the uca-tools
+# setup-project hook (launch does it too)
 sync-config:
     workshop exec -I dev -- /project/.workshop/uca-tools/hooks/setup-project
 
 # Write the OpenRouter API key inside the workshop from the openrouter
-# secret, for both agents: the key file opencode 2.x loads via {file:...} in
-# ~/.config/opencode/opencode.jsonc, and omo's ~/.omo/agent/auth.json.
+# secret, to the key file every agent loads via {file:...} in
+# ~/.config/opencode/opencode.jsonc.
 # Connect the plug first: just connect openrouter-api-key
 auth:
-    workshop exec -I dev -- sh -c 'key="$(workshopctl get-secret uca-tools.openrouter-api-key)" && mkdir -p "$HOME/.local/share/opencode" "$HOME/.omo/agent" && umask 077 && printf "%s" "$key" > "$HOME/.local/share/opencode/openrouter-api-key" && printf "{\"openrouter\":{\"type\":\"api_key\",\"key\":\"%s\"}}" "$key" > "$HOME/.omo/agent/auth.json"'
+    workshop exec -I dev -- sh -c 'key="$(workshopctl get-secret uca-tools.openrouter-api-key)" && mkdir -p "$HOME/.local/share/opencode" && umask 077 && printf "%s" "$key" > "$HOME/.local/share/opencode/openrouter-api-key"'

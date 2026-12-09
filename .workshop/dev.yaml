@@ -11,4 +11,6 @@ sdks:
     channel: 2/stable
   - name: orange-dev-tools
     channel: latest/edge
+  - name: node
+    channel: 24/stable
   - name: project-uca-tools

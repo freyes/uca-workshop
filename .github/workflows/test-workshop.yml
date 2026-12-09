@@ -110,19 +110,16 @@ jobs:
           "command -v pull-lp-source && command -v debuild && command -v lintian
           && command -v quilt && command -v dh
           && test -f /home/workshop/.config/opencode/opencode.jsonc
-          && test -f /home/workshop/.omo/omo.jsonc
-          && test -f /home/workshop/.omo/agent/settings.json
-          && test -f /home/workshop/.omo/agent/mcp.json"'
+          && test -f /home/workshop/.config/opencode/oh-my-opencode-slim.jsonc"'
 
       - name: Verify openstack-agentic-skills install
-        # setup-project clones the skills repo and symlinks it into both
-        # agents' skills dirs; assert the symlinks and a probe file.
+        # setup-project clones the skills repo and symlinks it into the
+        # agents' skills dir; assert the symlink and a probe file.
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c
           "test -L /home/workshop/.config/opencode/skills/openstack-agentic-skills
           && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/lxd/SKILL.md
-          && test -L /home/workshop/.omo/agent/skills/openstack-agentic-skills
-          && test -f /home/workshop/.omo/agent/skills/openstack-agentic-skills/reviewskill/SKILL.md"'
+          && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/reviewskill/SKILL.md"'
 
       - name: Verify opencode-memory plugin install
         # setup-project downloads the plugin (pinned tag) into opencode's
@@ -143,7 +140,17 @@ jobs:
           sg lxd -c 'workshop exec -I dev -- sh -c
           "command -v opencode"'
 
-      - name: Verify omo (OmO Native)
+      - name: Verify node SDK (24/stable)
+        # npx drives the uca-tools SDK's plugin installer.
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c
-          "\"/home/workshop/.bun/bin/omo\" --version | grep -q \"^omo \""'
+          "command -v node && command -v npx"'
+
+      - name: Verify oh-my-opencode-slim plugin
+        # setup-project copies the repo config and runs the unattended
+        # installer, which registers the plugin in opencode.jsonc; the
+        # repo's .jsonc shadows the installer-generated config .json.
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "grep -q oh-my-opencode-slim /home/workshop/.config/opencode/opencode.jsonc
+          && grep -q preset.*openrouter /home/workshop/.config/opencode/oh-my-opencode-slim.jsonc"'

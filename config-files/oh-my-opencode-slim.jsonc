@@ -1,0 +1,36 @@
+// oh-my-opencode-slim orchestration config: a custom OpenRouter preset
+// carrying over the model routing the SDK shipped for the retired OmO
+// Native agent (omo-ai). setup-project copies this into
+// ~/.config/opencode/; a .jsonc shadows the installer-generated .json,
+// so this file stays the source of truth.
+{
+  "$schema": "https://unpkg.com/oh-my-opencode-slim@latest/oh-my-opencode-slim.schema.json",
+  "preset": "openrouter",
+  "presets": {
+    "openrouter": {
+      // Main agent; delegation and routing.
+      "orchestrator": {
+        "model": "openrouter/z-ai/glm-5.3"
+      },
+      // Heavy reasoning: architecture, debugging, planning.
+      "oracle": {
+        "model": "openrouter/nvidia/nemotron-3-ultra-550b-a55b",
+        "variant": "max"
+      },
+      // Cheap search and codebase discovery.
+      "explorer": {
+        "model": "openrouter/deepseek/deepseek-v4.1-flash"
+      },
+      // Visual and creative work.
+      "designer": {
+        "model": "openrouter/deepseek/deepseek-v4-pro",
+        "variant": "max"
+      },
+      // Root-cause repair.
+      "fixer": {
+        "model": "openrouter/deepseek/deepseek-v4-pro",
+        "variant": "medium"
+      }
+    }
+  }
+}

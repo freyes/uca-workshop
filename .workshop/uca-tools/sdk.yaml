@@ -6,8 +6,10 @@ description: |
   tooling: ubuntu-dev-tools, devscripts, lintian, quilt, and debhelper.
   Complements the orange-dev-tools SDK (sbuild, git-ubuntu, dput,
   mini-dinstall, mmdebstrap) with source-pulling, patching, and QA
-  tools. Also installs the project's opencode and oh-my-openagent
-  configuration from config-files/ into ~/.config/opencode/, installs
+  tools. Also installs the project's opencode and
+  oh-my-opencode-slim configuration from config-files/ into
+  ~/.config/opencode/ (unattended npx install of the plugin via
+  the node SDK), and installs
   the upstream openstack-agentic-skills opencode skills (shallow
   clone tracked at OPENSTACK_AGENTIC_SKILLS_REF, default main,
   symlinked into ~/.config/opencode/skills/), installs the
