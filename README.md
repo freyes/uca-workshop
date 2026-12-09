@@ -113,6 +113,22 @@ source is empty; with accumulated memory Workshop only swaps it while
 stopped, so `just launch` briefly stops the fresh instance. The bind
 survives `workshop refresh` by itself.
 
+## Host source dir
+
+The `uca-tools` SDK also declares a `src` mount plug
+(`/home/workshop/src` inside the instance). Bind any host directory
+over it — an unpacked UCA source tree, a scratch build dir, whatever —
+with:
+
+```sh
+just mount-src dev <host_dir>
+```
+
+The bind runs live via `workshop remount` when the target is empty;
+with data on both sides Workshop only swaps it while stopped, so the
+recipe falls back to stop -> remount -> start. The bind survives
+`workshop refresh` by itself.
+
 ## opencode authentication
 
 opencode authenticates to OpenRouter with an API key taken from the host
