@@ -7,3 +7,36 @@ set -eu
 # truth for the workshop user's opencode setup.
 mkdir -p "$HOME/.config/opencode"
 cp /project/config-files/omo.json /project/config-files/opencode.jsonc "$HOME/.config/opencode/"
+
+# Install the openstack-agentic-skills opencode skills from upstream
+# (https://github.com/canonical/openstack-agentic-skills). Idempotent:
+# shallow clone on first run, then fetch + hard reset to the tracked ref
+# on refresh (the checkout is derived state; local edits inside it are
+# not preserved), with a relative symlink under skills/ so opencode
+# discovers every skill in the repo. Failures are non-fatal so an
+# offline refresh keeps the existing checkout instead of breaking
+# the launch.
+OC_DIR="$HOME/.config/opencode"
+SKILLS_REF=${OPENSTACK_AGENTIC_SKILLS_REF:-main}
+SKILLS_SRC=https://github.com/canonical/openstack-agentic-skills
+SKILLS_DIR="$OC_DIR/openstack-agentic-skills"
+
+mkdir -p "$OC_DIR/skills"
+
+if [ -d "$SKILLS_DIR/.git" ]; then
+    if git -C "$SKILLS_DIR" fetch --depth 1 origin "$SKILLS_REF"; then
+        git -C "$SKILLS_DIR" reset --hard FETCH_HEAD >/dev/null
+    else
+        echo "WARN: skills fetch failed, keeping existing checkout" >&2
+    fi
+else
+    rm -rf "$SKILLS_DIR"
+    if ! git clone --depth 1 --branch "$SKILLS_REF" "$SKILLS_SRC" "$SKILLS_DIR"; then
+        echo "WARN: skills clone failed; opencode will lack these skills" >&2
+    fi
+fi
+
+# Relative symlink; -n/-f make re-runs idempotent.
+ln -sfn ../openstack-agentic-skills "$OC_DIR/skills/openstack-agentic-skills"
+
+echo "openstack-agentic-skills @ $(git -C "$SKILLS_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"

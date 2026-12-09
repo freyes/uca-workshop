@@ -105,6 +105,15 @@ jobs:
           && test -f /home/workshop/.config/opencode/opencode.jsonc
           && test -f /home/workshop/.config/opencode/omo.json"'
 
+      - name: Verify openstack-agentic-skills install
+        # setup-project clones the skills repo and symlinks it into
+        # ~/.config/opencode/skills/; assert the symlink and a probe file.
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "test -L /home/workshop/.config/opencode/skills/openstack-agentic-skills
+          && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/lxd/SKILL.md
+          && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/reviewskill/SKILL.md"'
+
       - name: Verify orange-dev-tools SDK (latest/edge)
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c
