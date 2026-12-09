@@ -38,7 +38,9 @@ workshop refresh
 
 `uca-tools` is an in-project SDK: its `setup-base` hook
 (`.workshop/uca-tools/hooks/setup-base`) apt-installs the UCA packaging
-client tools. Edit the hook to change what it installs.
+client tools, and its `setup-project` hook copies the opencode and
+oh-my-openagent configuration from `config-files/` into
+`~/.config/opencode/`. Edit the hooks to change what gets installed.
 
 ## CI
 
