@@ -7,6 +7,10 @@ sdks:
         interface: secret
         attributes:
           service: openrouter
+      github-token:
+        interface: secret
+        attributes:
+          service: github
   - name: opencode
     channel: 2/stable
   - name: orange-dev-tools
