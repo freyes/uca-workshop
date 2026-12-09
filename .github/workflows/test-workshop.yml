@@ -110,16 +110,19 @@ jobs:
           "command -v pull-lp-source && command -v debuild && command -v lintian
           && command -v quilt && command -v dh
           && test -f /home/workshop/.config/opencode/opencode.jsonc
-          && test -f /home/workshop/.config/opencode/omo.json"'
+          && test -f /home/workshop/.omo/omo.jsonc
+          && test -f /home/workshop/.omo/agent/settings.json
+          && test -f /home/workshop/.omo/agent/mcp.json"'
 
       - name: Verify openstack-agentic-skills install
-        # setup-project clones the skills repo and symlinks it into
-        # ~/.config/opencode/skills/; assert the symlink and a probe file.
+        # setup-project clones the skills repo and symlinks it into both
+        # agents' skills dirs; assert the symlinks and a probe file.
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c
           "test -L /home/workshop/.config/opencode/skills/openstack-agentic-skills
           && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/lxd/SKILL.md
-          && test -f /home/workshop/.config/opencode/skills/openstack-agentic-skills/reviewskill/SKILL.md"'
+          && test -L /home/workshop/.omo/agent/skills/openstack-agentic-skills
+          && test -f /home/workshop/.omo/agent/skills/openstack-agentic-skills/reviewskill/SKILL.md"'
 
       - name: Verify orange-dev-tools SDK (latest/edge)
         run: >
@@ -132,3 +135,8 @@ jobs:
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c
           "command -v opencode"'
+
+      - name: Verify omo (OmO Native)
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "\"/home/workshop/.bun/bin/omo\" --version | grep -q \"^omo \""'

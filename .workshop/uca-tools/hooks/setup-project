@@ -1,27 +1,45 @@
 #!/bin/sh
 set -eu
 
-# Install the project's opencode and oh-my-openagent configuration.
+# Install the project's agent configuration: opencode 2.x plus OmO Native
+# (the standalone `omo` — oh-my-openagent dropped the opencode-plugin
+# edition for 2.x; upstream guide: docs/guide/migrating-from-opencode.md).
 # Runs as the workshop user at launch and refresh, after the project is
 # mounted at /project/, so the repo's config-files/ stays the source of
-# truth for the workshop user's opencode setup.
-mkdir -p "$HOME/.config/opencode"
-cp /project/config-files/omo.json /project/config-files/opencode.jsonc "$HOME/.config/opencode/"
+# truth. API keys are written by `just auth`, never here.
+mkdir -p "$HOME/.config/opencode" "$HOME/.omo/agent"
+cp /project/config-files/opencode.jsonc "$HOME/.config/opencode/"
+cp /project/config-files/omo.jsonc "$HOME/.omo/omo.jsonc"
+cp /project/config-files/omo-agent-settings.json "$HOME/.omo/agent/settings.json"
+cp /project/config-files/omo-agent-mcp.json "$HOME/.omo/agent/mcp.json"
 
-# Install the openstack-agentic-skills opencode skills from upstream
-# (https://github.com/canonical/openstack-agentic-skills). Idempotent:
-# shallow clone on first run, then fetch + hard reset to the tracked ref
-# on refresh (the checkout is derived state; local edits inside it are
-# not preserved), with a relative symlink under skills/ so opencode
-# discovers every skill in the repo. Failures are non-fatal so an
-# offline refresh keeps the existing checkout instead of breaking
-# the launch.
+# OmO Native ships as the npm package omo-ai; bun is its runtime and
+# package manager. Pin to major 5, the way the opencode SDK pins 2/stable.
+export PATH="$HOME/.bun/bin:$PATH"
+if ! command -v bun >/dev/null 2>&1; then
+    curl -fsSL https://bun.sh/install | bash
+fi
+bun add -g --trust 'omo-ai@5'
+
+# Keep omo's anonymous telemetry off in the workshop.
+if ! grep -q 'DO_NOT_TRACK' "$HOME/.bashrc" 2>/dev/null; then
+    echo 'export DO_NOT_TRACK=1' >> "$HOME/.bashrc"
+fi
+
+# Install the openstack-agentic-skills collection for both agents, from
+# upstream (https://github.com/canonical/openstack-agentic-skills).
+# Idempotent: shallow clone on first run, then fetch + hard reset to the
+# tracked ref on refresh (the checkout is derived state; local edits
+# inside it are not preserved), with symlinks under each agent's skills/
+# dir so opencode and omo discover every skill in the repo. Failures are
+# non-fatal so an offline refresh keeps the existing checkout instead of
+# breaking the launch.
 OC_DIR="$HOME/.config/opencode"
 SKILLS_REF=${OPENSTACK_AGENTIC_SKILLS_REF:-main}
 SKILLS_SRC=https://github.com/canonical/openstack-agentic-skills
 SKILLS_DIR="$OC_DIR/openstack-agentic-skills"
 
-mkdir -p "$OC_DIR/skills"
+mkdir -p "$OC_DIR/skills" "$HOME/.omo/agent/skills"
 
 if [ -d "$SKILLS_DIR/.git" ]; then
     if git -C "$SKILLS_DIR" fetch --depth 1 origin "$SKILLS_REF"; then
@@ -32,11 +50,13 @@ if [ -d "$SKILLS_DIR/.git" ]; then
 else
     rm -rf "$SKILLS_DIR"
     if ! git clone --depth 1 --branch "$SKILLS_REF" "$SKILLS_SRC" "$SKILLS_DIR"; then
-        echo "WARN: skills clone failed; opencode will lack these skills" >&2
+        echo "WARN: skills clone failed; the agents will lack these skills" >&2
     fi
 fi
 
-# Relative symlink; -n/-f make re-runs idempotent.
+# Relative symlink for opencode; absolute for omo (-n/-f make re-runs
+# idempotent).
 ln -sfn ../openstack-agentic-skills "$OC_DIR/skills/openstack-agentic-skills"
+ln -sfn "$SKILLS_DIR" "$HOME/.omo/agent/skills/openstack-agentic-skills"
 
 echo "openstack-agentic-skills @ $(git -C "$SKILLS_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"

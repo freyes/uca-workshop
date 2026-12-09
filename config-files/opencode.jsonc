@@ -16,10 +16,6 @@
       "model": "openrouter/deepseek/deepseek-v4.1-flash"
     }
   },
-  "plugin": [
-    "oh-my-openagent",
-    "opencode-session-auto-rename"
-  ],
   "mcp": {
     "atlassian": {
       "type": "remote",
