@@ -124,6 +124,13 @@ jobs:
           && test -L /home/workshop/.omo/agent/skills/openstack-agentic-skills
           && test -f /home/workshop/.omo/agent/skills/openstack-agentic-skills/reviewskill/SKILL.md"'
 
+      - name: Verify opencode-memory plugin install
+        # setup-project downloads the plugin (pinned tag) into opencode's
+        # global plugin dir.
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "test -s /home/workshop/.config/opencode/plugins/memory.ts"'
+
       - name: Verify orange-dev-tools SDK (latest/edge)
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c

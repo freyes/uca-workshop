@@ -10,7 +10,9 @@ description: |
   configuration from config-files/ into ~/.config/opencode/, installs
   the upstream openstack-agentic-skills opencode skills (shallow
   clone tracked at OPENSTACK_AGENTIC_SKILLS_REF, default main,
-  symlinked into ~/.config/opencode/skills/), declares
+  symlinked into ~/.config/opencode/skills/), installs the
+  opencode-memory plugin tracked at OPENCODE_MEMORY_REF, default
+  v2026.10.1, into ~/.config/opencode/plugins/, declares
   an ssh-agent plug so the host's SSH agent can be connected, and a
   secret plug for the OpenRouter API key used by opencode.
 plugs:

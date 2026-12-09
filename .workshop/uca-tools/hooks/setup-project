@@ -60,3 +60,20 @@ ln -sfn ../openstack-agentic-skills "$OC_DIR/skills/openstack-agentic-skills"
 ln -sfn "$SKILLS_DIR" "$HOME/.omo/agent/skills/openstack-agentic-skills"
 
 echo "openstack-agentic-skills @ $(git -C "$SKILLS_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+
+# Install the opencode-memory plugin (project memory and session
+# checkpoints; https://github.com/jadmadi/opencode-memory) into opencode's
+# global plugin dir, pinned to a tag for reproducibility. Downloaded to a
+# temp file first, so a failed refresh keeps the existing plugin; like the
+# skills clone above, failures are non-fatal so an offline refresh does not
+# break the launch.
+MEMORY_REF=${OPENCODE_MEMORY_REF:-v2026.10.1}
+MEMORY_SRC=https://raw.githubusercontent.com/jadmadi/opencode-memory
+mkdir -p "$OC_DIR/plugins"
+if curl -fsSL "$MEMORY_SRC/$MEMORY_REF/memory.ts" -o "$OC_DIR/plugins/memory.ts.tmp"; then
+    mv "$OC_DIR/plugins/memory.ts.tmp" "$OC_DIR/plugins/memory.ts"
+    echo "opencode-memory @ $MEMORY_REF"
+else
+    rm -f "$OC_DIR/plugins/memory.ts.tmp"
+    echo "WARN: opencode-memory download failed, keeping existing plugin" >&2
+fi
