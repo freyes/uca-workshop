@@ -1,6 +1,12 @@
 name: dev
 base: ubuntu@26.04
 sdks:
+  - name: system
+    slots:
+      openrouter-api-key:
+        interface: secret
+        attributes:
+          service: openrouter
   - name: opencode
     channel: 2/stable
   - name: orange-dev-tools
