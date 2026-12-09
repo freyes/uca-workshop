@@ -2,6 +2,7 @@ name: dev
 base: ubuntu@26.04
 sdks:
   - name: opencode
+    channel: 2/stable
   - name: orange-dev-tools
     channel: latest/edge
   - name: project-uca-tools

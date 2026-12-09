@@ -32,7 +32,7 @@ workshop refresh
 
 | SDK | Channel | Provides |
 | --- | --- | --- |
-| opencode | latest/stable | opencode AI coding agent |
+| opencode | 2/stable | opencode AI coding agent |
 | orange-dev-tools | latest/edge | sbuild, git-ubuntu, dput, mini-dinstall, mmdebstrap |
 | uca-tools | in-project | ubuntu-dev-tools, devscripts, lintian, quilt, debhelper |
 
