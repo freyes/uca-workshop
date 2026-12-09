@@ -5,10 +5,16 @@
 default:
     @just --list
 
-# Launch a workshop and connect the ssh-agent plug, e.g.: just launch dev
+# Launch a workshop, connect the ssh-agent plug, and bind the host's
+# ~/.local/share/opencode/memory into the instance, e.g.: just launch dev.
+# The remount runs live; a populated source can only be swapped while
+# stopped, so fall back to stop -> remount -> start when the host dir
+# has data.
 launch name:
     workshop launch {{name}}
     workshop connect {{name}}/uca-tools:ssh-agent
+    workshop remount {{name}}/uca-tools:memory "$HOME/.local/share/opencode/memory" \
+        || { workshop stop {{name}} && workshop remount {{name}}/uca-tools:memory "$HOME/.local/share/opencode/memory" && workshop start {{name}}; }
 
 # Connect an interface plug, e.g.: just connect ssh-agent
 connect plug:
