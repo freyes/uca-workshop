@@ -16,9 +16,11 @@ description: |
   opencode-memory plugin tracked at OPENCODE_MEMORY_REF, default
   v2026.10.1, into ~/.config/opencode/plugins/, declares
   an ssh-agent plug so the host's SSH agent can be connected, a
-  secret plug for the OpenRouter API key used by opencode, and a
+  secret plug for the OpenRouter API key used by opencode, a
   memory mount plug so the opencode memory dir is host-backed
-  ('just launch dev' binds ~/.local/share/opencode/memory to it).
+  ('just launch dev' binds ~/.local/share/opencode/memory to it),
+  and a src mount plug so a host source tree can be bound at
+  /home/workshop/src ('just mount-src dev <host_dir>' binds it).
 plugs:
   ssh-agent:
     interface: ssh-agent
@@ -27,3 +29,6 @@ plugs:
   memory:
     interface: mount
     workshop-target: /home/workshop/.local/share/opencode/memory
+  src:
+    interface: mount
+    workshop-target: /home/workshop/src
