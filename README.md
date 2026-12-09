@@ -34,13 +34,47 @@ workshop refresh
 | --- | --- | --- |
 | opencode | 2/stable | opencode AI coding agent |
 | orange-dev-tools | latest/edge | sbuild, git-ubuntu, dput, mini-dinstall, mmdebstrap |
-| uca-tools | in-project | ubuntu-dev-tools, devscripts, lintian, quilt, debhelper |
+| uca-tools | in-project | packaging tools; opencode config; ssh-agent plug |
 
 `uca-tools` is an in-project SDK: its `setup-base` hook
 (`.workshop/uca-tools/hooks/setup-base`) apt-installs the UCA packaging
 client tools, and its `setup-project` hook copies the opencode and
 oh-my-openagent configuration from `config-files/` into
 `~/.config/opencode/`. Edit the hooks to change what gets installed.
+
+The SDK declares an `ssh-agent` plug, so the host's SSH agent can be used
+inside the workshop (keys stay on the host). It is not connected
+automatically, for security — connect and disconnect it on demand via the
+justfile:
+
+```sh
+just connect ssh-agent
+just disconnect ssh-agent
+```
+
+Disconnect it before letting an autonomous coding agent work in the
+workshop.
+
+## opencode authentication
+
+opencode authenticates to OpenRouter with an API key taken from the host
+keyring — the key never lives in the repo or the workshop definition.
+The keyring must hold exactly one item with the attribute
+`service=openrouter` (to rotate it, replace the value of that item):
+
+```sh
+secret-tool store --label='OpenRouter API key' service openrouter
+```
+
+Expose the key to the workshop, then write opencode's auth config:
+
+```sh
+just connect openrouter-api-key
+just auth
+```
+
+`just auth` fetches the secret with `workshopctl get-secret` inside the
+workshop and writes `~/.local/share/opencode/auth.json` with mode 600.
 
 ## CI
 

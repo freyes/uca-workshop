@@ -9,6 +9,8 @@ The dev workshop (`.workshop/dev.yaml`) installs opencode, orange-dev-tools
 - `workshop list` — parse-check the definitions
 - `workshop launch --verbose` — build the workshop (runs all SDK hooks)
 - `workshop exec -I dev -- <cmd>` — run a command inside the workshop
+- `just connect ssh-agent` — connect the host SSH agent to the workshop
+- `just auth` — write opencode auth.json from the openrouter secret
 - CI: `.github/workflows/test-workshop.yml` (static checks + full launch)
 
 ## Conventions
