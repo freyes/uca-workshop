@@ -34,18 +34,20 @@ workshop refresh
 | --- | --- | --- |
 | opencode | 2/stable | opencode AI coding agent |
 | orange-dev-tools | latest/edge | sbuild, git-ubuntu, dput, mini-dinstall, mmdebstrap |
-| uca-tools | in-project | packaging tools; opencode + omo config, agentic skills; ssh-agent plug |
+| node | 24/stable | node, npx (drives the plugin installer below) |
+| uca-tools | in-project | packaging tools; opencode + oh-my-opencode-slim config, agentic skills; ssh-agent plug |
 
 `uca-tools` is an in-project SDK: its `setup-base` hook
 (`.workshop/uca-tools/hooks/setup-base`) apt-installs the UCA packaging
-client tools, and its `setup-project` hook installs OmO Native — the
-standalone `omo` command, which oh-my-openagent moved to when the
-opencode-plugin edition ended with opencode 2.x ([migration
-guide](https://github.com/code-yeongyu/oh-my-openagent/blob/dev/docs/guide/migrating-from-opencode.md))
-— copies the opencode and omo configuration from `config-files/` into
-`~/.config/opencode/` and `~/.omo/`, and installs the agentic skills
-listed below. Edit the hooks to change what gets installed. After
-editing `config-files/`, re-sync without a full refresh:
+client tools, and its `setup-project` hook installs the
+[oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim)
+agent orchestration plugin — the npm package that replaced OmO Native
+(`omo-ai`) — with `npx --no-tui` (unattended) from the node SDK, and
+copies the opencode and plugin configuration from `config-files/` into
+`~/.config/opencode/`. The repo's `oh-my-opencode-slim.jsonc` shadows
+the installer-generated config, so `config-files/` stays the source of
+truth. Edit the hooks to change what gets installed. After editing
+`config-files/`, re-sync without a full refresh:
 
 ```sh
 just sync-config
@@ -71,8 +73,8 @@ workshop.
 collection (lxd, diagnose-sunbeam, sunbeam-networking, cinder-spec-generator,
 plot-fio-results, reviewskill): a shallow clone of the repo at
 `~/.config/opencode/openstack-agentic-skills`, symlinked into
-`~/.config/opencode/skills/` and `~/.omo/agent/skills/` so both opencode
-and omo discover every skill. The
+`~/.config/opencode/skills/` so every agent — opencode's and the
+oh-my-opencode-slim specialists — discovers every skill. The
 checkout is derived state — `workshop refresh` hard-resets it to the
 tracked ref, so local edits inside it are lost. Override the ref with:
 
@@ -103,10 +105,11 @@ just auth
 ```
 
 `just auth` fetches the secret with `workshopctl get-secret` inside the
-workshop and writes it with mode 600 to two files: the key file opencode
-2.x reads via the `{file:...}` reference in
+workshop and writes it with mode 600 to the key file every agent reads
+via the `{file:...}` reference in
 `~/.config/opencode/opencode.jsonc` (opencode 2.x does not use
-`auth.json`), and omo's `~/.omo/agent/auth.json`.
+`auth.json`; the oh-my-opencode-slim agents authenticate through
+opencode).
 
 ## CI
 
