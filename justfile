@@ -16,6 +16,14 @@ launch name:
     workshop remount {{name}}/uca-tools:memory "$HOME/.local/share/opencode/memory" \
         || { workshop stop {{name}} && workshop remount {{name}}/uca-tools:memory "$HOME/.local/share/opencode/memory" && workshop start {{name}}; }
 
+# Bind a host source dir over /home/workshop/src inside the workshop,
+# e.g.: just mount-src dev ~/code/uca. The remount runs live; a
+# populated source can only be swapped while stopped, so fall back to
+# stop -> remount -> start when the host dir has data.
+mount-src name host_dir:
+    workshop remount {{name}}/uca-tools:src "{{host_dir}}" \
+        || { workshop stop {{name}} && workshop remount {{name}}/uca-tools:src "{{host_dir}}" && workshop start {{name}}; }
+
 # Connect an interface plug, e.g.: just connect ssh-agent
 connect plug:
     workshop connect dev/uca-tools:{{plug}}
