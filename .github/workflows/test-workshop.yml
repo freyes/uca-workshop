@@ -101,7 +101,9 @@ jobs:
         run: >
           sg lxd -c 'workshop exec -I dev -- sh -c
           "command -v pull-lp-source && command -v debuild && command -v lintian
-          && command -v quilt && command -v dh"'
+          && command -v quilt && command -v dh
+          && test -f /home/workshop/.config/opencode/opencode.jsonc
+          && test -f /home/workshop/.config/opencode/omo.json"'
 
       - name: Verify orange-dev-tools SDK (latest/edge)
         run: >
