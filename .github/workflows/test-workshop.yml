@@ -127,4 +127,8 @@ jobs:
           "command -v sbuild && command -v dput && command -v git-ubuntu"'
 
       - name: Verify opencode SDK
-        run: sg lxd -c 'workshop exec -I dev -- command -v opencode'
+        # workshop exec runs the command directly, so shell builtins
+        # need an sh -c wrapper like the other verify steps.
+        run: >
+          sg lxd -c 'workshop exec -I dev -- sh -c
+          "command -v opencode"'
