@@ -134,11 +134,14 @@ recipe falls back to stop -> remount -> start. The bind survives
 opencode authenticates to OpenRouter with an API key taken from the host
 keyring — the key never lives in the repo or the workshop definition.
 The keyring must hold exactly one item with the attribute
-`service=openrouter` (to rotate it, replace the value of that item):
+`service=openrouter`. Store (or rotate) it with:
 
 ```sh
-secret-tool store --label='OpenRouter API key' service openrouter
+just setup-secrets
 ```
+
+which prompts for each workshop secret (also the GitHub token,
+below); storing again replaces the item.
 
 Expose the key to the workshop, then import it as an opencode
 credential:
@@ -156,6 +159,19 @@ get-secret` inside the workshop and pipes a fixed auth-export template
 credential is how opencode and the oh-my-opencode-slim agents
 authenticate to OpenRouter; a stored credential takes precedence over
 any config `apiKey`.
+
+## GitHub token
+
+`just setup-secrets` also stores the GitHub token (`service=github`)
+behind the `github-token` secret plug — `gh` inside the workshop
+authenticates with it (the connected ssh-agent plug does not
+authenticate gh). Connect the plug and import it:
+
+```sh
+just connect github-token
+workshop exec -I dev -- sh -c \
+  'workshopctl get-secret uca-tools.github-token | gh auth login --with-token'
+```
 
 ## CI
 
