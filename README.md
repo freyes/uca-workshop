@@ -21,6 +21,9 @@ workshop launch
 workshop shell
 ```
 
+Or use the justfile's `just launch dev`, which also connects the
+`ssh-agent` plug (see below).
+
 Run one-off commands from outside, or apply definition edits:
 
 ```sh
@@ -55,8 +58,9 @@ just sync-config
 
 The SDK declares an `ssh-agent` plug, so the host's SSH agent can be used
 inside the workshop (keys stay on the host). It is not connected
-automatically, for security — connect and disconnect it on demand via the
-justfile:
+automatically on a bare `workshop launch`, for security — but
+`just launch <name>` connects it right after launching the instance.
+Disconnect it on demand via the justfile:
 
 ```sh
 just connect ssh-agent
