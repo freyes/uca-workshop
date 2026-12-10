@@ -57,6 +57,7 @@ setup-secrets:
       if [ -n "$(secret-tool lookup service "$1")" ]; then
         echo "$2 already stored, skipping"
       else
+        echo "$2 not stored yet: you will be prompted for it"
         secret-tool store --label="$2" service "$1"
       fi
     }
