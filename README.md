@@ -190,8 +190,9 @@ aliases (`git+ssh://<LP_ID>@git.launchpad.net/...`), the
 `gitreview.username` for gerrit, and adds the github.com hostkey to
 `~/.ssh/known_hosts` inside the instance. Both flags are optional:
 when omitted, the existing `gitubuntu.lpuser`/`gitreview.username`
-from the workshop's global git config are kept, so a bare
-`just setup-git` re-applies the host identity. Requires the host git
+from the workshop's global git config are kept, falling back to the
+host's global git config — so a bare `just setup-git` re-applies the
+host identity and works on a fresh instance. Requires the host git
 identity to be set; fails if the github.com hostkey can't be fetched.
 
 `just launch` runs this recipe at the end; a failure only prints a

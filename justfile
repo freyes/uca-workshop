@@ -69,7 +69,9 @@ setup-secrets:
 # lpme:/lp: url aliases (--lpid), the gerrit username (--gerrit), and
 # the github.com hostkey. --lpid/--gerrit are optional: when omitted,
 # the existing gitubuntu.lpuser/gitreview.username from the workshop's
-# global git config are kept. e.g.: just setup-git --lpid mylid --gerrit me
+# global git config are kept, falling back to the host's global git
+# config — a fresh instance has no git config of its own.
+# e.g.: just setup-git --lpid mylid --gerrit me
 setup-git *args:
     #!/bin/sh
     set -eu
@@ -86,17 +88,23 @@ setup-git *args:
       || { echo "setup-git: host git user.name is not set" >&2; exit 1; }
     email=$(git config --global --get user.email) \
       || { echo "setup-git: host git user.email is not set" >&2; exit 1; }
+    host_lpid=$(git config --global --get gitubuntu.lpuser) || host_lpid=
+    host_gerrit=$(git config --global --get gitreview.username) || host_gerrit=
     workshop exec -I dev -- sh -c '
       set -eu
       name=$1 email=$2
       lpid=${3:-}
       gerrit=${4:-}
+      host_lpid=$5
+      host_gerrit=$6
+      [ -n "$lpid" ] || lpid=$(git config --global --get gitubuntu.lpuser || true)
+      [ -n "$lpid" ] || lpid=$host_lpid
       [ -n "$lpid" ] \
-        || lpid=$(git config --global --get gitubuntu.lpuser) \
-        || { echo "setup-git: no --lpid and gitubuntu.lpuser is not set in the workshop" >&2; exit 1; }
+        || { echo "setup-git: no --lpid and no gitubuntu.lpuser in the workshop or on the host" >&2; exit 1; }
+      [ -n "$gerrit" ] || gerrit=$(git config --global --get gitreview.username || true)
+      [ -n "$gerrit" ] || gerrit=$host_gerrit
       [ -n "$gerrit" ] \
-        || gerrit=$(git config --global --get gitreview.username) \
-        || { echo "setup-git: no --gerrit and gitreview.username is not set in the workshop" >&2; exit 1; }
+        || { echo "setup-git: no --gerrit and no gitreview.username in the workshop or on the host" >&2; exit 1; }
       git config --global user.name "$name"
       git config --global user.email "$email"
       git config --global gitubuntu.lpuser "$lpid"
@@ -110,7 +118,7 @@ setup-git *args:
           || { echo "setup-git: fetching the github.com hostkey failed" >&2; exit 1; }
       fi
       echo "git configured: $name <$email>, lp: $lpid, gerrit: $gerrit"
-    ' setup-git "$name" "$email" "$lpid" "$gerrit"
+    ' setup-git "$name" "$email" "$lpid" "$gerrit" "$host_lpid" "$host_gerrit"
 
 # Authenticate a service whose secret plug is already connected:
 # import the GitHub token into gh, or the OpenRouter API key into
