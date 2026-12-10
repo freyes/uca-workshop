@@ -113,7 +113,7 @@ setup-git *args:
       git config --global gitreview.username "$gerrit"
       mkdir -p "$HOME/.ssh"
       if ! ssh-keygen -F github.com -f "$HOME/.ssh/known_hosts" >/dev/null 2>&1; then
-        ssh-keyscan github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
+        ssh-keyscan github.com 2>/dev/null | cat >> "$HOME/.ssh/known_hosts"
         ssh-keygen -F github.com -f "$HOME/.ssh/known_hosts" >/dev/null \
           || { echo "setup-git: fetching the github.com hostkey failed" >&2; exit 1; }
       fi
