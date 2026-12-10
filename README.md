@@ -146,35 +146,35 @@ which prompts only for secrets missing from the keyring (also the
 GitHub token, below). To rotate, clear the item first
 (`secret-tool clear service openrouter`) and re-run.
 
-Expose the key to the workshop, then import it as an opencode
-credential:
+Expose the key to the workshop and import it as an opencode
+credential in one step:
 
 ```sh
-just connect openrouter-api-key
-just auth
+just enable openrouter
 ```
 
 opencode 2.x keeps credentials in SQLite
 (`~/.local/share/opencode/opencode.db`) — not in config or the legacy
-`auth.json`. `just auth` fetches the secret with `workshopctl
-get-secret` inside the workshop and pipes a fixed auth-export template
-(the key in place of `XXXX`) into `opencode auth import`. The stored
-credential is how opencode and the oh-my-opencode-slim agents
-authenticate to OpenRouter; a stored credential takes precedence over
-any config `apiKey`.
+`auth.json`. `just auth openrouter` fetches the secret with
+`workshopctl get-secret` inside the workshop and pipes a fixed
+auth-export template (the key in place of `XXXX`) into
+`opencode auth import`. The stored credential is how opencode and the
+oh-my-opencode-slim agents authenticate to OpenRouter; a stored
+credential takes precedence over any config `apiKey`.
 
 ## GitHub token
 
 `just setup-secrets` also stores the GitHub token (`service=github`)
 behind the `github-token` secret plug — `gh` inside the workshop
 authenticates with it (the connected ssh-agent plug does not
-authenticate gh). Connect the plug and import it:
+authenticate gh). Connect the plug and log in:
 
 ```sh
-just connect github-token
-workshop exec -I dev -- sh -c \
-  'workshopctl get-secret uca-tools.github-token | gh auth login --with-token'
+just enable github
 ```
+
+`enable` is `just connect <plug>` plus `just auth <name>`; with no
+argument `just auth` authenticates both services at once.
 
 ## Git identity and remotes
 

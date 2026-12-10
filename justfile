@@ -48,8 +48,8 @@ sync-config:
 # Save the workshop secrets in the host keyring, prompting for each
 # missing value: the OpenRouter API key and the GitHub token. Already
 # stored secrets are skipped; to rotate, clear the item first, e.g.:
-# secret-tool clear service openrouter. Expose them inside with
-# 'just connect openrouter-api-key' / 'just connect github-token'.
+# secret-tool clear service openrouter. Connect and import them inside
+# with 'just enable openrouter' / 'just enable github'.
 setup-secrets:
     #!/bin/sh
     set -eu
@@ -111,10 +111,38 @@ setup-git *args:
       echo "git configured: $name <$email>, lp: $lpid, gerrit: $gerrit"
     ' setup-git "$name" "$email" "$lpid" "$gerrit"
 
-# Import the OpenRouter API key inside the workshop from the openrouter
-# secret as an opencode 2.x credential (SQLite store; the legacy auth.json
-# is ignored): a fixed auth-export template with the secret piped straight
-# into 'opencode auth import'.
-# Connect the plug first: just connect openrouter-api-key
-auth:
-    workshop exec -I dev -- sh -c 'key="$(workshopctl get-secret uca-tools.openrouter-api-key)" && printf "[{\"id\":\"cred_openrouter\",\"integrationID\":\"openrouter\",\"label\":\"API key\",\"active\":true,\"value\":{\"type\":\"key\",\"key\":\"%s\"}}]" "$key" | opencode auth import'
+# Authenticate a service whose secret plug is already connected:
+# import the GitHub token into gh, or the OpenRouter API key into
+# opencode's SQLite credential store (the legacy auth.json is ignored).
+# With no argument, authenticate both, e.g.: just auth
+auth name='':
+    #!/bin/sh
+    set -eu
+    if [ -z "{{name}}" ]; then set -- github openrouter; else set -- "{{name}}"; fi
+    for service do
+      case "$service" in
+        github)
+          workshop exec -I dev -- sh -c \
+            'workshopctl get-secret uca-tools.github-token | gh auth login --with-token' ;;
+        openrouter)
+          workshop exec -I dev -- sh -c 'key="$(workshopctl get-secret uca-tools.openrouter-api-key)" && printf "[{\"id\":\"cred_openrouter\",\"integrationID\":\"openrouter\",\"label\":\"API key\",\"active\":true,\"value\":{\"type\":\"key\",\"key\":\"%s\"}}]" "$key" | opencode auth import' ;;
+        *)
+          echo "usage: just auth [github|openrouter]" >&2
+          exit 64 ;;
+      esac
+    done
+
+# Connect a service's secret plug and authenticate it, e.g.:
+# just enable github
+enable name:
+    #!/bin/sh
+    set -eu
+    case "{{name}}" in
+      github) plug=github-token ;;
+      openrouter) plug=openrouter-api-key ;;
+      *)
+        echo "usage: just enable (github|openrouter)" >&2
+        exit 64 ;;
+    esac
+    just connect "$plug"
+    just auth "{{name}}"
