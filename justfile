@@ -31,6 +31,33 @@ mount-src name host_dir:
     workshop remount {{name}}/uca-tools:src "{{host_dir}}" \
         || { workshop stop {{name}} && workshop remount {{name}}/uca-tools:src "{{host_dir}}" && workshop start {{name}}; }
 
+# Bind the host's Orca dirs over the orca-storage SDK's mount plugs,
+# e.g.: just mount-orca dev. Host ~/.config/orca, ~/.orca and
+# ~/orca/workspaces land at the plugs' targets inside the workshop, so
+# Orca's desktop/SSH profiles and its default workspaces persist across
+# workshop remove. Remounts run live; populated sources can only be
+# swapped while stopped, so on failure fall back to one
+# stop -> remount -> start cycle for all three.
+mount-orca name:
+    #!/bin/sh
+    set -eu
+    mounts='orca-config:.config/orca orca-managed:.orca orca-workspaces:orca/workspaces'
+    rc=0
+    for m in $mounts; do
+      plug=${m%%:*}
+      path=${m#*:}
+      workshop remount "{{name}}/orca-storage:$plug" "$HOME/$path" || rc=1
+    done
+    if [ "$rc" -ne 0 ]; then
+      workshop stop "{{name}}"
+      for m in $mounts; do
+        plug=${m%%:*}
+        path=${m#*:}
+        workshop remount "{{name}}/orca-storage:$plug" "$HOME/$path"
+      done
+      workshop start "{{name}}"
+    fi
+
 # Connect an interface plug, e.g.: just connect ssh-agent
 connect plug:
     workshop connect dev/uca-tools:{{plug}}

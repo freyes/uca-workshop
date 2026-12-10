@@ -40,6 +40,7 @@ workshop refresh
 | opencode | 2/stable | opencode AI coding agent |
 | orange-dev-tools | latest/edge | sbuild, git-ubuntu, dput, mini-dinstall, mmdebstrap |
 | node | 24/stable | node, npx (drives the plugin installer below) |
+| orca-storage | latest/edge | Orca desktop/SSH profile and workspace persistence (mount plugs, no tools) |
 | uca-tools | in-project | packaging tools; opencode + oh-my-opencode-slim config, agentic skills; ssh-agent plug |
 
 `uca-tools` is an in-project SDK: its `setup-base` hook
@@ -130,6 +131,28 @@ The bind runs live via `workshop remount` when the target is empty;
 with data on both sides Workshop only swaps it while stopped, so the
 recipe falls back to stop -> remount -> start. The bind survives
 `workshop refresh` by itself.
+
+## Orca storage
+
+The `orca-storage` SDK (latest/edge) declares three private persistent
+mount plugs — `orca-config` (`/home/workshop/.config/orca`, the desktop
+and managed SSH profiles), `orca-managed` (`/home/workshop/.orca`) and
+`orca-workspaces` (`/home/workshop/orca/workspaces`, the default
+workspace dir) — and installs nothing else. Bind the host's
+corresponding Orca directories over them with:
+
+```sh
+just mount-orca dev
+```
+
+`~/.config/orca`, `~/.orca` and `~/orca/workspaces` from the host land
+at the plugs' targets inside the workshop, so Orca's profiles and
+workspaces survive `workshop remove`. The remounts run live when the
+host dirs are empty or missing; populated sources are only swapped
+while stopped, so the recipe falls back to a single
+stop -> remount -> start cycle. The binds survive
+`workshop refresh` by themselves. Add the SDK (a one-time
+`workshop refresh`) before the first `just mount-orca`.
 
 ## opencode authentication
 
