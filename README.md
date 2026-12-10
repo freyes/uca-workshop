@@ -22,7 +22,9 @@ workshop shell
 ```
 
 Or use the justfile's `just launch dev`, which also connects the
-`ssh-agent` plug and binds the host's opencode memory dir (see below).
+`ssh-agent` plug, binds the host's opencode memory dir, and configures
+git inside the workshop (`just setup-git`, see below — a failure only
+warns).
 
 Run one-off commands from outside, or apply definition edits:
 
@@ -191,6 +193,9 @@ when omitted, the existing `gitubuntu.lpuser`/`gitreview.username`
 from the workshop's global git config are kept, so a bare
 `just setup-git` re-applies the host identity. Requires the host git
 identity to be set; fails if the github.com hostkey can't be fetched.
+
+`just launch` runs this recipe at the end; a failure only prints a
+warning so the launch itself still succeeds.
 
 ## CI
 

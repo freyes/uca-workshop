@@ -8,16 +8,20 @@ set positional-arguments := true
 default:
     @just --list
 
-# Launch a workshop, connect the ssh-agent plug, and bind the host's
-# ~/.local/share/opencode/memory into the instance, e.g.: just launch dev.
-# The remount runs live; a populated source can only be swapped while
-# stopped, so fall back to stop -> remount -> start when the host dir
-# has data.
+# Launch a workshop, connect the ssh-agent plug, bind the host's
+# ~/.local/share/opencode/memory into the instance, and configure git
+# (see setup-git), e.g.: just launch dev. The remount runs live; a
+# populated source can only be swapped while stopped, so fall back to
+# stop -> remount -> start when the host dir has data. A setup-git
+# failure only warns — finish the git config by hand with
+# 'just setup-git --lpid <LP_ID> --gerrit <gerrit-username>'.
 launch name:
     workshop launch {{name}}
     workshop connect {{name}}/uca-tools:ssh-agent
     workshop remount {{name}}/uca-tools:memory "$HOME/.local/share/opencode/memory" \
         || { workshop stop {{name}} && workshop remount {{name}}/uca-tools:memory "$HOME/.local/share/opencode/memory" && workshop start {{name}}; }
+    just setup-git \
+        || echo "warning: 'just setup-git' failed; git inside the workshop is not configured — run: just setup-git --lpid <LP_ID> --gerrit <gerrit-username>" >&2
 
 # Bind a host source dir over /home/workshop/src inside the workshop,
 # e.g.: just mount-src dev ~/code/uca. The remount runs live; a
