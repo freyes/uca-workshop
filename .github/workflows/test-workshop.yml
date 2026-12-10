@@ -109,6 +109,7 @@ jobs:
           sg lxd -c 'workshop exec -I dev -- sh -c
           "command -v pull-lp-source && command -v debuild && command -v lintian
           && command -v quilt && command -v dh
+          && command -v just && command -v shellcheck && command -v gh
           && test -f /home/workshop/.config/opencode/opencode.jsonc
           && test -f /home/workshop/.config/opencode/oh-my-opencode-slim.jsonc"'
 

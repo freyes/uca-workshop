@@ -113,16 +113,36 @@ source is empty; with accumulated memory Workshop only swaps it while
 stopped, so `just launch` briefly stops the fresh instance. The bind
 survives `workshop refresh` by itself.
 
+## Host source dir
+
+The `uca-tools` SDK also declares a `src` mount plug
+(`/home/workshop/src` inside the instance). Bind any host directory
+over it — an unpacked UCA source tree, a scratch build dir, whatever —
+with:
+
+```sh
+just mount-src dev <host_dir>
+```
+
+The bind runs live via `workshop remount` when the target is empty;
+with data on both sides Workshop only swaps it while stopped, so the
+recipe falls back to stop -> remount -> start. The bind survives
+`workshop refresh` by itself.
+
 ## opencode authentication
 
 opencode authenticates to OpenRouter with an API key taken from the host
 keyring — the key never lives in the repo or the workshop definition.
 The keyring must hold exactly one item with the attribute
-`service=openrouter` (to rotate it, replace the value of that item):
+`service=openrouter`. Store it with:
 
 ```sh
-secret-tool store --label='OpenRouter API key' service openrouter
+just setup-secrets
 ```
+
+which prompts only for secrets missing from the keyring (also the
+GitHub token, below). To rotate, clear the item first
+(`secret-tool clear service openrouter`) and re-run.
 
 Expose the key to the workshop, then import it as an opencode
 credential:
@@ -140,6 +160,19 @@ get-secret` inside the workshop and pipes a fixed auth-export template
 credential is how opencode and the oh-my-opencode-slim agents
 authenticate to OpenRouter; a stored credential takes precedence over
 any config `apiKey`.
+
+## GitHub token
+
+`just setup-secrets` also stores the GitHub token (`service=github`)
+behind the `github-token` secret plug — `gh` inside the workshop
+authenticates with it (the connected ssh-agent plug does not
+authenticate gh). Connect the plug and import it:
+
+```sh
+just connect github-token
+workshop exec -I dev -- sh -c \
+  'workshopctl get-secret uca-tools.github-token | gh auth login --with-token'
+```
 
 ## CI
 
