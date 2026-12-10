@@ -41,6 +41,7 @@ workshop refresh
 | orange-dev-tools | latest/edge | sbuild, git-ubuntu, dput, mini-dinstall, mmdebstrap |
 | node | 24/stable | node, npx (drives the plugin installer below) |
 | orca-storage | latest/edge | Orca desktop/SSH profile and workspace persistence (mount plugs, no tools) |
+| orca-remote | latest/edge | headless Orca server; self-persisting profile/workspace mounts + tunnel slot |
 | uca-tools | in-project | packaging tools; opencode + oh-my-opencode-slim config, agentic skills; ssh-agent plug |
 
 `uca-tools` is an in-project SDK: its `setup-base` hook
@@ -153,6 +154,31 @@ while stopped, so the recipe falls back to a single
 stop -> remount -> start cycle. The binds survive
 `workshop refresh` by themselves. Add the SDK (a one-time
 `workshop refresh`) before the first `just mount-orca`.
+
+## Orca remote server
+
+The `orca-remote` SDK (latest/edge) runs a headless Orca server inside
+the workshop (ubuntu@26.04/amd64 revision; matches this workshop's
+base). Its `orca-config` (`/home/workshop/.config/orca`) and
+`orca-workspaces` (`/home/workshop/orca/workspaces`) mount plugs
+auto-connect to `system:mount`, so Workshop allocates host sources for
+them — the server profile and default workspaces persist across
+`workshop refresh` and `workshop remove` with no remount recipe. The
+`orca-remote` tunnel slot serves the API at `127.0.0.1:6768`; connect
+an Orca client through it from the host:
+
+```sh
+workshop connect dev/orca-remote:orca-remote
+```
+
+Note: `orca-remote`'s plugs share names and targets with
+`orca-storage`'s. They are distinct plugs (each SDK owns its own), but
+both target the same directories inside the workshop — `just
+mount-orca` binds the host's Orca dirs over `orca-storage`'s plugs,
+while `orca-remote`'s keep their auto-allocated sources. Prefer
+`orca-storage` + `just mount-orca` when the host's Orca data should be
+the source of truth; drop it from `.workshop/dev.yaml` when the server
+inside the workshop owns the data instead.
 
 ## opencode authentication
 

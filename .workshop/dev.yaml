@@ -19,4 +19,6 @@ sdks:
     channel: 24/stable
   - name: orca-storage
     channel: latest/edge
+  - name: orca-remote
+    channel: latest/edge
   - name: project-uca-tools
