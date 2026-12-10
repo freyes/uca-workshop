@@ -174,6 +174,24 @@ workshop exec -I dev -- sh -c \
   'workshopctl get-secret uca-tools.github-token | gh auth login --with-token'
 ```
 
+## Git identity and remotes
+
+Configure git inside the workshop from the host identity:
+
+```sh
+just setup-git --lpid <LP_ID> --gerrit <gerrit-username>
+```
+
+It copies the host's `user.name`/`user.email` into the workshop's
+global git config, sets `gitubuntu.lpuser` and the `lp:`/`lpme:` url
+aliases (`git+ssh://<LP_ID>@git.launchpad.net/...`), the
+`gitreview.username` for gerrit, and adds the github.com hostkey to
+`~/.ssh/known_hosts` inside the instance. Both flags are optional:
+when omitted, the existing `gitubuntu.lpuser`/`gitreview.username`
+from the workshop's global git config are kept, so a bare
+`just setup-git` re-applies the host identity. Requires the host git
+identity to be set; fails if the github.com hostkey can't be fetched.
+
 ## CI
 
 `.github/workflows/test-workshop.yml` validates the definitions and

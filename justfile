@@ -1,6 +1,9 @@
 # Workshop helpers. One workshop ("dev"); interface plugs live on the
 # in-project uca-tools SDK (see .workshop/uca-tools/sdk.yaml).
 
+# Pass recipe arguments to shebang scripts as "$@"
+set positional-arguments := true
+
 # List available recipes
 default:
     @just --list
@@ -55,6 +58,54 @@ setup-secrets:
     }
     store openrouter 'OpenRouter API key'
     store github 'GitHub token'
+
+# Configure git inside the workshop from the host identity: copy the
+# host's user.name/user.email, set the git-ubuntu Launchpad user and
+# lpme:/lp: url aliases (--lpid), the gerrit username (--gerrit), and
+# the github.com hostkey. --lpid/--gerrit are optional: when omitted,
+# the existing gitubuntu.lpuser/gitreview.username from the workshop's
+# global git config are kept. e.g.: just setup-git --lpid mylid --gerrit me
+setup-git *args:
+    #!/bin/sh
+    set -eu
+    lpid=
+    gerrit=
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --lpid) lpid=${2?--lpid needs a value}; shift 2 ;;
+        --gerrit) gerrit=${2?--gerrit needs a value}; shift 2 ;;
+        *) echo "setup-git: unknown argument: $1" >&2; exit 2 ;;
+      esac
+    done
+    name=$(git config --global --get user.name) \
+      || { echo "setup-git: host git user.name is not set" >&2; exit 1; }
+    email=$(git config --global --get user.email) \
+      || { echo "setup-git: host git user.email is not set" >&2; exit 1; }
+    workshop exec -I dev -- sh -c '
+      set -eu
+      name=$1 email=$2
+      lpid=${3:-}
+      gerrit=${4:-}
+      [ -n "$lpid" ] \
+        || lpid=$(git config --global --get gitubuntu.lpuser) \
+        || { echo "setup-git: no --lpid and gitubuntu.lpuser is not set in the workshop" >&2; exit 1; }
+      [ -n "$gerrit" ] \
+        || gerrit=$(git config --global --get gitreview.username) \
+        || { echo "setup-git: no --gerrit and gitreview.username is not set in the workshop" >&2; exit 1; }
+      git config --global user.name "$name"
+      git config --global user.email "$email"
+      git config --global gitubuntu.lpuser "$lpid"
+      git config --global url."git+ssh://$lpid@git.launchpad.net/~$lpid/".insteadOf "lpme:"
+      git config --global url."git+ssh://$lpid@git.launchpad.net/".insteadOf "lp:"
+      git config --global gitreview.username "$gerrit"
+      mkdir -p "$HOME/.ssh"
+      if ! ssh-keygen -F github.com -f "$HOME/.ssh/known_hosts" >/dev/null 2>&1; then
+        ssh-keyscan github.com >> "$HOME/.ssh/known_hosts" 2>/dev/null
+        ssh-keygen -F github.com -f "$HOME/.ssh/known_hosts" >/dev/null \
+          || { echo "setup-git: fetching the github.com hostkey failed" >&2; exit 1; }
+      fi
+      echo "git configured: $name <$email>, lp: $lpid, gerrit: $gerrit"
+    ' setup-git "$name" "$email" "$lpid" "$gerrit"
 
 # Import the OpenRouter API key inside the workshop from the openrouter
 # secret as an opencode 2.x credential (SQLite store; the legacy auth.json
